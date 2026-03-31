@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analytics Platform Mockup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body class="bg-slate-100 text-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const MAIN_CARDS = [
+        { key: "library", title: "Library", subtitle: "Core assets" },
+        { key: "create-analysis", title: "Create Analysis", subtitle: "Start a new analysis" },
+        { key: "create-workflow", title: "Create Workflow", subtitle: "Build automation flow" },
+        { key: "testops", title: "TestOps", subtitle: "Product space" },
+      ];
+
+      const CORE_LIBRARY_SECTIONS = [
+        { key: "datasets", title: "Datasets" },
+        { key: "workflows", title: "Workflows" },
+        { key: "analysis", title: "Analysis" },
+        { key: "scripts", title: "Scripts" },
+      ];
+
+      const TESTOPS_SECTIONS = [
+        { key: "testops-library", title: "TestOps Library" },
+        { key: "create-test-rule", title: "Create Test Rule" },
+      ];
+
+      const CATALOG = {
+        datasets: [
+          { name: "Customer Events 2026", domain: "core" },
+          { name: "Billing Aggregates", domain: "core" },
+          { name: "NPS Responses", domain: "core" },
+        ],
+        workflows: [
+          { name: "Daily KPI Refresh", domain: "core" },
+          { name: "Churn Risk Pipeline", domain: "core" },
+        ],
+        analysis: [
+          { name: "Retention Funnel v2", domain: "core" },
+          { name: "Attribution Mix Study", domain: "core" },
+        ],
+        scripts: [
+          { name: "Normalize Timestamps", domain: "core" },
+          { name: "Merge Usage Cohorts", domain: "core" },
+        ],
+        "testops-rules": [
+          { name: "DPAT Rule - Smoke Suite", domain: "testops" },
+          { name: "DPAT Rule - Payment Edge Cases", domain: "testops" },
+          { name: "GDBN Rule - Auth Matrix", domain: "testops" },
+          { name: "GDBN Rule - Regression Pack", domain: "testops" },
+        ],
+      };
+
+      function Card({ title, subtitle, onClick }) {
+        return (
+          <button
+            onClick={onClick}
+            className="rounded-xl bg-white p-6 text-left shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md"
+          >
+            <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+            {subtitle ? <p className="mt-1 text-sm text-slate-500">{subtitle}</p> : null}
+          </button>
+        );
+      }
+
+      function ItemList({ title, items, contextLabel }) {
+        return (
+          <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold">{title}</h3>
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">
+                View: {contextLabel}
+              </span>
+            </div>
+            <ul className="space-y-2">
+              {items.map((item) => (
+                <li key={item.name} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
+                  <span>{item.name}</span>
+                  <span
+                    className={
+                      "rounded-full px-2 py-0.5 text-xs " +
+                      (item.domain === "testops"
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-blue-100 text-blue-700")
+                    }
+                  >
+                    {item.domain}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      }
+
+      function App() {
+        const [page, setPage] = React.useState("main");
+        const [selectedSection, setSelectedSection] = React.useState(null);
+
+        const goMain = () => {
+          setPage("main");
+          setSelectedSection(null);
+        };
+
+        const selectSection = (section) => {
+          setSelectedSection(section);
+          setPage("section-list");
+        };
+
+        let title = "Analytics Platform";
+        let subtitle = "Card-based navigation mockup";
+        let content = null;
+
+        if (page === "main") {
+          content = (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              {MAIN_CARDS.map((card) => (
+                <Card
+                  key={card.key}
+                  title={card.title}
+                  subtitle={card.subtitle}
+                  onClick={() => {
+                    if (card.key === "library") setPage("library-home");
+                    else if (card.key === "testops") setPage("testops-home");
+                    else alert("Conceptual action: " + card.title);
+                  }}
+                />
+              ))}
+            </div>
+          );
+        }
+
+        if (page === "library-home") {
+          title = "Library";
+          subtitle = "Core library only (TestOps excluded)";
+          content = (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              {CORE_LIBRARY_SECTIONS.map((section) => (
+                <Card
+                  key={section.key}
+                  title={section.title}
+                  subtitle="Open object list"
+                  onClick={() => selectSection(section.key)}
+                />
+              ))}
+            </div>
+          );
+        }
+
+        if (page === "testops-home") {
+          title = "TestOps";
+          subtitle = "Product-specific entry points";
+          content = (
+            <div className="grid gap-4 md:grid-cols-2">
+              {TESTOPS_SECTIONS.map((section) => (
+                <Card
+                  key={section.key}
+                  title={section.title}
+                  subtitle={section.key === "create-test-rule" ? "Create workflow tagged testops" : "Browse rules"}
+                  onClick={() => {
+                    if (section.key === "testops-library") selectSection("testops-rules");
+                    else alert("Conceptual action: Create Test Rule");
+                  }}
+                />
+              ))}
+            </div>
+          );
+        }
+
+        if (page === "section-list" && selectedSection) {
+          const items = CATALOG[selectedSection] || [];
+          const label = selectedSection.includes("rules") ? "testops" : "core";
+          title = "Object List";
+          subtitle = "Unified catalog rendered through filtered views";
+          content = <ItemList title={selectedSection} items={items} contextLabel={label} />;
+        }
+
+        return (
+          <div className="mx-auto min-h-screen w-full max-w-6xl px-6 py-8">
+            <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+                <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
+              </div>
+              <button
+                onClick={goMain}
+                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
+              >
+                Back to Main
+              </button>
+            </header>
+
+            {content}
+
+            <footer className="mt-8 rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-600">
+              Base Library surfaces core domain objects only; TestOps exposes rule workflows (domain tag: testops)
+              through a product-filtered library.
+            </footer>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
